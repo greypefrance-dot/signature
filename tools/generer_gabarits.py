@@ -26,7 +26,7 @@ import os
 import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = "https://raw.githubusercontent.com/adorex5278/signature/main/"
+RAW = "https://raw.githubusercontent.com/greypefrance-dot/signature/main/"
 EXT_OK = (".gif", ".jpg", ".jpeg", ".png")
 LARGEUR = 1108
 
@@ -57,8 +57,8 @@ def main():
     p.add_argument("--worker", help="URL du Worker Cloudflare (ex: https://greype-sig.xxx.workers.dev)")
     p.add_argument("--prefixe", default="",
                    help="prefixe de societe du Worker (ex: lp pour LUNIPRIM'S -> <worker>/lp/n/<prenom>) ; vide = GREYPE")
-    p.add_argument("--depot", default="adorex5278/signature",
-                   help="depot GitHub (mode sans --worker) ; ex: adorex5278/luniprims-signature")
+    p.add_argument("--depot", default="greypefrance-dot/signature",
+                   help="depot GitHub (mode sans --worker) ; ex: greypefrance-dot/luniprims-signature")
     p.add_argument("--titre", default="Signature GREYPE", help="titre de la page HTML")
     p.add_argument("--alt", default="GREYPE FRANCE", help="texte alternatif de la signature nominative")
     p.add_argument("--salutation", default="Cordialement,",

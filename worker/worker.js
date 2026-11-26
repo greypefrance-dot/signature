@@ -14,8 +14,8 @@
 // Deploiement : voir README, section "URL stable (Cloudflare Worker)".
 
 const SOCIETES = {
-  "":   "https://raw.githubusercontent.com/adorex5278/signature/main/",            // GREYPE (URL historiques)
-  "lp": "https://raw.githubusercontent.com/adorex5278/luniprims-signature/main/",  // LUNIPRIM'S
+  "":   "https://raw.githubusercontent.com/greypefrance-dot/signature/main/",            // GREYPE (URL historiques)
+  "lp": "https://raw.githubusercontent.com/greypefrance-dot/luniprims-signature/main/",  // LUNIPRIM'S
 };
 const BANDEAU = "banniere_evenement_1108x277";   // nom de base du fichier servi (sans extension)
 const TYPES = [                                   // ordre d'essai

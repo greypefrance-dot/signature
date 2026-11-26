@@ -69,7 +69,7 @@ GitHub. Personne ne rouvre Outlook.
 
 ## 2. Où sont les fichiers
 
-Dépôt : `github.com/adorex5278/signature`
+Dépôt : `github.com/greypefrance-dot/signature`
 
 ```
 signature/
@@ -105,14 +105,14 @@ Nominative :  https://greype-sig.greype.workers.dev/n/PRENOM
 Le Worker va chercher les fichiers sur GitHub :
 
 ```
-Bandeau :     https://raw.githubusercontent.com/adorex5278/signature/main/banniere_evenement_1108x277.gif
-Nominative :  https://raw.githubusercontent.com/adorex5278/signature/main/nominatives/PRENOM.(gif|jpg|png)
+Bandeau :     https://raw.githubusercontent.com/greypefrance-dot/signature/main/banniere_evenement_1108x277.gif
+Nominative :  https://raw.githubusercontent.com/greypefrance-dot/signature/main/nominatives/PRENOM.(gif|jpg|png)
 ```
 
 `raw.githubusercontent.com` fonctionne mais son cache est court (5 min) et
 ce n'est pas un hébergement de production. **Si GitHub Pages est activé un
 jour** sur le dépôt (Settings → Pages), remplacer le début de l'URL par
-`https://adorex5278.github.io/signature/...` — une seule fois, dans le
+`https://greypefrance-dot.github.io/signature/...` — une seule fois, dans le
 gabarit de signature, pas dans chaque boîte.
 
 ---
@@ -305,8 +305,8 @@ préfixe d'URL à un dépôt GitHub :
 
 | Société | URL | Dépôt |
 |---|---|---|
-| GREYPE | `/n/PRENOM`, `/bandeau` | `adorex5278/signature` (celui-ci) |
-| LUNIPRIM'S | `/lp/n/PRENOM`, `/lp/bandeau` | `adorex5278/luniprims-signature` |
+| GREYPE | `/n/PRENOM`, `/bandeau` | `greypefrance-dot/signature` (celui-ci) |
+| LUNIPRIM'S | `/lp/n/PRENOM`, `/lp/bandeau` | `greypefrance-dot/luniprims-signature` |
 
 Ajouter une société = créer son dépôt (copie de `luniprims-signature`), ajouter **une ligne**
 dans `SOCIETES`, recoller le code dans Cloudflare. Chaque société a son propre bandeau et

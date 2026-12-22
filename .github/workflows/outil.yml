@@ -76,7 +76,11 @@ jobs:
         run: |
           cd dist
           sha256sum signatures_greype.exe > signatures_greype.exe.sha256
+          # contenu complet de la cle USB, a decompresser tel quel
+          mkdir "Signatures GREYPE"
+          cp signatures_greype.exe LISEZMOI.txt "Signatures GREYPE/"
+          zip -r cle_usb_signatures.zip "Signatures GREYPE"
           gh release create "outil-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Outil signatures ${{ github.run_number }}" --latest \
             --notes "Les outils en service prennent cette version a leur prochaine ouverture." \
-            signatures_greype.exe signatures_greype.exe.sha256 LISEZMOI.txt
+            signatures_greype.exe signatures_greype.exe.sha256 cle_usb_signatures.zip

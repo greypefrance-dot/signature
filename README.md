@@ -13,6 +13,7 @@ jamais. Pour changer ce qui s'affiche, on remplace l'image ici, sur GitHub.
 | Éteindre, rallumer, changer la date | [Piloter le bandeau](#piloter-le-bandeau) |
 | Modifier la signature de quelqu'un, ou en ajouter une | [Signatures nominatives](#signatures-nominatives) |
 | Installer une signature dans Outlook | [Installer une signature](#installer-une-signature-dans-outlook) |
+| Dupliquer la clé USB de l'outil | [Dupliquer la clé USB](#dupliquer-la-clé-usb) |
 | Comprendre une panne | [En cas de problème](#en-cas-de-problème) |
 
 ## À ne jamais faire
@@ -153,11 +154,21 @@ mails de la personne.
 prénom apparaît dans l'outil. Si GitHub ne répond pas, l'outil utilise la liste intégrée à sa
 compilation. Un dossier `gabarits_30` placé à côté de l'exe remplace ces deux listes.
 
-**Obtenir l'exe :** le télécharger dans la
-[dernière version publiée](https://github.com/greypefrance-dot/signature/releases/latest) et le
-placer où l'on veut, par exemple sur une clé USB. Ensuite, il se met à jour tout seul : à
-l'ouverture de la fenêtre, il télécharge la version publiée si elle a changé, la vérifie et s'en
-sert au lancement suivant. Sans internet ou sur une clé protégée en écriture, il garde sa version.
+### Dupliquer la clé USB
+
+1. Télécharger [`cle_usb_signatures.zip`](https://github.com/greypefrance-dot/signature/releases/latest/download/cle_usb_signatures.zip) :
+   il contient toujours la dernière version.
+2. Clic droit sur le fichier → *Extraire tout*, puis choisir la clé USB. On obtient un dossier
+   `Signatures GREYPE` avec `signatures_greype.exe` et `LISEZMOI.txt`.
+3. Ouvrir `signatures_greype.exe` depuis la clé pour vérifier que la liste des prénoms s'affiche.
+
+Si Windows ou l'antivirus bloque l'exe (il n'est pas signé) : clic droit → *Propriétés* →
+*Débloquer*, ou ajouter une exception.
+
+**Mise à jour automatique :** une fois sur la clé, l'outil se met à jour tout seul. À l'ouverture
+de la fenêtre, il télécharge la version publiée si elle a changé, la vérifie et s'en sert au
+lancement suivant. Sans internet ou sur une clé protégée en écriture, il garde sa version. Les
+clés préparées avant le 22/12/2026 n'ont pas cette fonction : y recopier l'outil une fois.
 
 **Modifier l'outil :** dès que son code change sur `main`, GitHub le compile, le teste sous
 Windows et le publie. Pour annuler une version ratée, supprimer la dernière *release* : les

@@ -20,8 +20,9 @@ dans les mails déjà ouverts (proxy Gmail).
 
 | Je veux… | Avec le script (clone + Python) | Directement sur github.com (sans rien installer) |
 |---|---|---|
-| **Éteindre** | `python tools/bandeau.py off --push` | *Add file → Upload files* : déposer `bandeau/veille_1108x1.gif` **renommé** `banniere_evenement_1108x277.gif` |
-| **Rallumer** le bandeau en cours | `python tools/bandeau.py on --push` | idem avec `bandeau/evenement_courant.gif` renommé `banniere_evenement_1108x277.gif` |
+| **Éteindre** | `python tools/bandeau.py off --push` | onglet *Actions* → *Bandeau* → *Run workflow* → `eteindre` |
+| **Éteindre à une date** | ajouter `--eteindre-le 10/01/2027` à `on` ou `nouveau` | écrire la date dans `bandeau/extinction.txt` (§4ter) |
+| **Rallumer** le bandeau en cours | `python tools/bandeau.py on --push` | idem, choix `rallumer` |
 | **Nouveau** bandeau (autre événement) | `python tools/bandeau.py nouveau visuel.png --push` (tout format, voir §4) | déposer le nouveau GIF (1108 px de large, < 2 Mo) sous le nom exact `banniere_evenement_1108x277.gif` |
 | Voir l'état | `python tools/bandeau.py status` | — |
 
@@ -78,7 +79,9 @@ signature/
 │                                        (= copie du bandeau courant OU de la veille, voir §4bis)
 ├── bandeau/
 │   ├── evenement_courant.gif         ← le bandeau événement en cours (source)
-│   └── veille_1108x1.gif             ← GIF transparent 1 px = bandeau éteint
+│   ├── veille_1108x1.gif             ← GIF transparent 1 px = bandeau éteint
+│   └── extinction.txt                ← date d'extinction automatique (absent = aucune, §4ter)
+├── .github/workflows/bandeau.yml     ← tâche GitHub : extinction à la date, bouton on/off
 ├── nominatives/
 │   ├── adrien.jpg                    ← prenom.jpg (visuel fixe) ou prenom.gif (animé)
 │   ├── alex.jpg
@@ -172,6 +175,26 @@ laissera un vide blanc de 277 px, et un bandeau plus haut sera écrasé.
 
 Délai : ~5 min (cache raw), plus long dans les mails déjà ouverts (proxy Gmail).
 Sans `--push`, le fichier est modifié en local et il reste à faire `git push`.
+
+## 4ter. Extinction automatique à une date
+
+```bash
+python tools/bandeau.py nouveau visuel.png --eteindre-le 10/01/2027 --push
+```
+
+La date est notée dans `bandeau/extinction.txt` (une ligne, `JJ/MM/AAAA`) : on peut
+aussi créer, corriger ou supprimer ce fichier directement sur github.com. Chaque matin
+vers 6-7 h (heure de Paris, parfois avec du retard), GitHub lance
+`.github/workflows/bandeau.yml`, qui éteint le bandeau une fois la date atteinte.
+Aucun poste ni aucune personne n'intervient.
+
+- Publier un nouveau bandeau, rallumer ou éteindre efface la date précédente :
+  la redonner avec `--eteindre-le` si besoin.
+- Un visuel déposé à la main sous le nom du fichier servi n'est jamais éteint
+  automatiquement : passer par `bandeau.py nouveau`.
+- **Dépôt sans activité pendant 60 jours** : GitHub suspend les tâches planifiées des
+  dépôts publics. Avant un nouvel événement, vérifier dans l'onglet *Actions* →
+  *Bandeau* que la tâche est active (sinon, bouton *Enable workflow*).
 
 ---
 

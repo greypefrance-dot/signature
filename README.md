@@ -7,6 +7,45 @@ redemander comment tout ça marche.
 
 ## 0. Aide-mémoire (à lire en premier)
 
+### Recette : un nouvel événement, de A à Z
+
+À refaire autant de fois que voulu. Personne n'a rien à toucher dans Outlook.
+
+**Méthode 1, avec le script** (un clone du dépôt, Python + Pillow, `ffmpeg`, `gifsicle`) :
+
+```bash
+git switch main && git pull
+python tools/bandeau.py nouveau visuel.png --eteindre-le 10/01/2027 --push
+```
+
+C'est tout : le visuel (image ou vidéo, toute taille) est mis au bon format, publié,
+et GitHub l'éteindra seul le matin de la date indiquée.
+
+**Méthode 2, uniquement sur github.com** (rien à installer) :
+
+1. Préparer un GIF de **1108 px de large** (< 2 Mo), nommé `evenement_courant.gif`.
+2. Dossier `bandeau/` → *Add file* → *Upload files* → déposer le GIF (il remplace
+   l'ancien) → *Commit changes*.
+3. Onglet *Actions* → *Bandeau* → *Run workflow* → choisir `rallumer`. Attendre la
+   coche verte.
+4. Dossier `bandeau/` → *Add file* → *Create new file* → nom `extinction.txt`, contenu :
+   la date seule, par exemple `10/01/2027` → *Commit changes*.
+   **À faire après l'étape 3** : rallumer efface la date précédente.
+
+**Dans les deux cas, vérifier** au bout de ~10 min :
+<https://greype-sig.greype.workers.dev/bandeau> en navigation privée, puis dans *Actions* →
+*Bandeau* que la tâche est active (GitHub la suspend après 60 jours sans activité sur le
+dépôt : bouton *Enable workflow*).
+
+| Ensuite, je veux… | Sur github.com |
+|---|---|
+| Changer la date | modifier `bandeau/extinction.txt` |
+| Annuler l'extinction automatique | supprimer `bandeau/extinction.txt` |
+| Éteindre tout de suite | *Actions* → *Bandeau* → *Run workflow* → `eteindre` |
+
+Exemple réel : le bandeau des fêtes 2026, publié le 22/12/2026, extinction le 10/01/2027.
+Détails : §4 (visuel), §4bis (on/off), §4ter (date).
+
 ### Allumer / éteindre le bandeau événementiel (le « switch »)
 
 Le bandeau est la 1re image de toutes les signatures. L'allumer ou l'éteindre =
@@ -23,7 +62,7 @@ dans les mails déjà ouverts (proxy Gmail).
 | **Éteindre** | `python tools/bandeau.py off --push` | onglet *Actions* → *Bandeau* → *Run workflow* → `eteindre` |
 | **Éteindre à une date** | ajouter `--eteindre-le 10/01/2027` à `on` ou `nouveau` | écrire la date dans `bandeau/extinction.txt` (§4ter) |
 | **Rallumer** le bandeau en cours | `python tools/bandeau.py on --push` | idem, choix `rallumer` |
-| **Nouveau** bandeau (autre événement) | `python tools/bandeau.py nouveau visuel.png --push` (tout format, voir §4) | déposer le nouveau GIF (1108 px de large, < 2 Mo) sous le nom exact `banniere_evenement_1108x277.gif` |
+| **Nouveau** bandeau (autre événement) | `python tools/bandeau.py nouveau visuel.png --push` (tout format, voir §4) | méthode 2 ci-dessus |
 | Voir l'état | `python tools/bandeau.py status` | — |
 
 Le nom `banniere_evenement_1108x277.gif` ne change **jamais**, même si l'image

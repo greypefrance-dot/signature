@@ -134,25 +134,29 @@ mails de la personne.
 
 À faire **une seule fois par personne**.
 
-1. Générer les gabarits HTML, un par image de `nominatives/` :
+1. Sous Windows, ouvrir `signatures_greype.exe`, choisir le prénom, puis *Copier dans le
+   presse-papiers*. La liste des prénoms vient directement de `nominatives/`.
+2. Sans l'outil (Mac, par exemple) : générer les gabarits, ouvrir `gabarits/signature_PRENOM.html`
+   dans Chrome ou Edge, puis Ctrl+A et Ctrl+C.
 
    ```bash
    python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits/
    ```
 
-2. Copier le gabarit de la personne, de l'une de ces façons :
-   - avec `signatures_greype.exe` (Windows) : choisir le prénom, puis *Copier dans le presse-papiers* ;
-   - sans l'outil : ouvrir `gabarits/signature_PRENOM.html` dans Chrome ou Edge, puis Ctrl+A et Ctrl+C.
 3. Coller avec Ctrl+V dans l'éditeur de signature d'Outlook et enregistrer.
 4. **Tester :** envoyer un mail vers une adresse Gmail, puis *Afficher l'original*. Le texte
    doit contenir `greype-sig.greype.workers.dev`. S'il contient `cid:` à la place, Outlook a
    copié les images dans le mail, et cette signature ne suivra pas les changements. Ce point
    n'a pas encore été vérifié avec Outlook classique.
 
-`signatures_greype.exe` contient les gabarits présents lors de sa compilation. Pour ajouter une
-personne sans le recompiler, placer à côté de lui un dossier `gabarits_30` contenant **tous**
-les gabarits : il remplace alors la liste intégrée. La compilation est décrite en tête de
-[`tools/copier_gabarits_gui.py`](tools/copier_gabarits_gui.py).
+**Ajouter une personne ne demande pas de nouvel exe :** dès que son image est sur `main`, son
+prénom apparaît dans l'outil. Si GitHub ne répond pas, l'outil utilise la liste intégrée à sa
+compilation. Un dossier `gabarits_30` placé à côté de l'exe remplace ces deux listes.
+
+**Obtenir l'exe :** ouvrir
+[*Actions* → *Outil signatures*](https://github.com/greypefrance-dot/signature/actions/workflows/outil.yml),
+puis *Run workflow*. Après la coche verte, ouvrir l'exécution et télécharger `signatures_greype`
+en bas de la page. Ce n'est utile que si le code de l'outil a changé.
 
 ## En cas de problème
 
@@ -192,9 +196,12 @@ tools/
   normalise_banniere.py            mise au format du bandeau, appelée par bandeau.py
   normaliser_nominatives.py        mise au format des signatures nominatives
   generer_gabarits.py              gabarits HTML à coller dans Outlook
-  copier_gabarits_gui.py           code source de signatures_greype.exe
+  copier_gabarits_gui.py           code source de signatures_greype.exe (utilise generer_gabarits.py)
+  tester_exe.py                    essais de l'exe sous Windows
+  LISEZMOI.txt                     mode d'emploi fourni avec l'exe
 worker/worker.js                   code du relais Cloudflare
 .github/workflows/bandeau.yml      extinction automatique et bouton Actions
+.github/workflows/outil.yml        compilation et essais de signatures_greype.exe
 ```
 
 ### Outils nécessaires

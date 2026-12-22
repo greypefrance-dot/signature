@@ -1,0 +1,41 @@
+# Compile et teste signatures_greype.exe sous Windows. Ne publie rien et ne
+# touche aucun poste : l'exe se telecharge en bas de la page de l'execution.
+#  - a la main : onglet Actions > Outil signatures > Run workflow
+#  - automatiquement sur une PR qui modifie l'outil
+name: Outil signatures
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/copier_gabarits_gui.py
+      - tools/generer_gabarits.py
+      - tools/tester_exe.py
+      - tools/LISEZMOI.txt
+      - .github/workflows/outil.yml
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Compiler
+        run: |
+          pip install pyinstaller
+          python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits_30
+          python -m PyInstaller --onefile --noconsole --name signatures_greype --add-data "$PWD\gabarits_30;gabarits_30" tools/copier_gabarits_gui.py
+      - name: Tester
+        run: python tools/tester_exe.py dist/signatures_greype.exe gabarits_30
+      - name: Preparer le dossier a telecharger
+        run: Copy-Item tools/LISEZMOI.txt dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signatures_greype
+          path: dist/

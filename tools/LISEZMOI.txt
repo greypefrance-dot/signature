@@ -1,0 +1,15 @@
+﻿SIGNATURES GREYPE - copie d'un gabarit dans le presse-papiers
+============================================================
+1. Double-clique sur signatures_greype.exe (rien a installer, tout est dans l'exe).
+2. Tape le debut du prenom (ou clique), puis Entree / double-clic.
+3. Dans Outlook : Parametres > Comptes > Signatures > signature > Ctrl+A, Suppr, Ctrl+V > Enregistrer.
+
+Ligne de commande : signatures_greype.exe alex   (copie directement, sans fenetre)
+
+La liste des prenoms vient de GitHub (greypefrance-dot/signature, dossier nominatives) :
+une personne ajoutee la-bas apparait ici toute seule, sans nouvel exe.
+Sans acces a GitHub, l'outil utilise la liste integree a sa compilation.
+Un dossier "gabarits_30" pose a cote de l'exe remplace ces deux listes.
+
+Les images sont chargees depuis https://greype-sig.greype.workers.dev (internet requis a l'affichage du mail).
+Si Windows/antivirus bloque l'exe (non signe) : clic droit > Proprietes > Debloquer, ou ajouter une exception.

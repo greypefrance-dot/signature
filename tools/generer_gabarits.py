@@ -16,6 +16,9 @@ Deux modes d'URL :
   (sans --worker)                    URL directes GitHub, avec extension reelle
         trouvee dans nominatives/ (ex: .../nominatives/adrien.jpg)
 
+Sert aussi de module a copier_gabarits_gui.py (signatures_greype.exe), qui
+construit ses signatures avec la meme fonction gabarit_html().
+
 Usage :
     python tools/generer_gabarits.py --worker https://greype-sig.xxx.workers.dev -o gabarits/
     python tools/generer_gabarits.py -o gabarits/
@@ -49,6 +52,13 @@ GABARIT = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def gabarit_html(url_bandeau, url_nominatif, titre="Signature GREYPE", alt="GREYPE FRANCE",
+                 salutation="Cordialement,"):
+    """Page HTML complete d'une signature."""
+    return GABARIT.format(url_bandeau=url_bandeau, url_nominatif=url_nominatif, titre=titre,
+                          alt=alt, salutation=salutation, largeur=LARGEUR, style=STYLE)
 
 
 def main():
@@ -91,8 +101,7 @@ def main():
             continue
         vus.add(prenom)
         url_nom = f"{a.worker.rstrip('/')}{pre}/n/{prenom}" if a.worker else f"{raw}nominatives/{f}"
-        html = GABARIT.format(url_bandeau=url_bandeau, url_nominatif=url_nom, titre=a.titre,
-                              alt=a.alt, salutation=a.salutation, largeur=LARGEUR, style=STYLE)
+        html = gabarit_html(url_bandeau, url_nom, titre=a.titre, alt=a.alt, salutation=a.salutation)
         with open(os.path.join(a.out, f"signature_{prenom}.html"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(html)
 

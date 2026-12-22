@@ -1,0 +1,47 @@
+# Interrupteur du bandeau, cote GitHub (rien a installer, aucun poste a toucher).
+#  - tous les matins : eteint le bandeau si sa date d'extinction est atteinte
+#    (date ecrite dans bandeau/extinction.txt, voir README §4ter)
+#  - a la main : onglet Actions > Bandeau > Run workflow
+name: Bandeau
+
+on:
+  schedule:
+    - cron: "17 5 * * *"      # 5 h 17 UTC = 6 h 17 a Paris l'hiver, 7 h 17 l'ete
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Que faire ?"
+        type: choice
+        options:
+          - verifier la date
+          - eteindre
+          - rallumer
+        default: verifier la date
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bandeau
+
+jobs:
+  bandeau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Europe/Paris
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Appliquer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          case "$ACTION" in
+            eteindre) python3 tools/bandeau.py off --push ;;
+            rallumer) python3 tools/bandeau.py on --push ;;
+            *)        python3 tools/bandeau.py echeance --push ;;
+          esac
+          python3 tools/bandeau.py status

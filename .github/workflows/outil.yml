@@ -31,8 +31,10 @@ jobs:
           pip install pyinstaller
           python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits_30
           python -m PyInstaller --onefile --noconsole --name signatures_greype --add-data "$PWD\gabarits_30;gabarits_30" tools/copier_gabarits_gui.py
+          # meme outil sans liste de secours, pour prouver que la liste vient de GitHub
+          python -m PyInstaller --onefile --noconsole --name sans_secours --distpath build tools/copier_gabarits_gui.py
       - name: Tester
-        run: python tools/tester_exe.py dist/signatures_greype.exe gabarits_30
+        run: python tools/tester_exe.py dist/signatures_greype.exe gabarits_30 build/sans_secours.exe
       - name: Preparer le dossier a telecharger
         run: Copy-Item tools/LISEZMOI.txt dist/
       - uses: actions/upload-artifact@v7

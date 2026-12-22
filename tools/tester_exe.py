@@ -2,10 +2,13 @@
 # -*- coding: utf-8 -*-
 """
 Teste signatures_greype.exe sous Windows (lance par Actions > Outil signatures) :
-copie de chaque prenom avec puis sans acces a GitHub, prenom inconnu, dossier
-gabarits_30 a cote de l'exe, ouverture de la fenetre.
+liste lue sur GitHub, copie de chaque prenom, copie sans acces a GitHub, prenom
+inconnu, dossier gabarits_30 a cote de l'exe, ouverture de la fenetre.
 
-    python tools/tester_exe.py dist/signatures_greype.exe gabarits_30
+    python tools/tester_exe.py dist/signatures_greype.exe gabarits_30 build/sans_secours.exe
+
+sans_secours.exe est le meme outil compile sans gabarits integres : s'il copie
+une signature, elle vient forcement de GitHub.
 
 ATTENTION : remplace le contenu du presse-papiers.
 """
@@ -18,7 +21,7 @@ import sys
 import tempfile
 import time
 
-from copier_gabarits_gui import construire_cf_html, fragment_html, lire_dossier
+from copier_gabarits_gui import construire_cf_html, fragment_html, lire_dossier, lire_github
 
 SANS_GITHUB = {**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9"}
 
@@ -56,6 +59,15 @@ def verifier(exe, prenom, html, env=None):
 def main():
     exe, attendus = os.path.abspath(sys.argv[1]), lire_dossier(sys.argv[2])
     assert attendus, "aucun gabarit attendu"
+
+    try:
+        en_ligne = lire_github()
+    except Exception as e:                           # noqa: BLE001 — quota GitHub par adresse IP
+        print(f"NON TESTE : liste lue sur GitHub, qui ne repond pas ici ({e})")
+    else:
+        prenom, html = next(iter(en_ligne.items()))
+        verifier(os.path.abspath(sys.argv[3]), prenom, html)
+        print(f"OK : liste lue sur GitHub ({len(en_ligne)} prenoms)")
 
     for prenom, html in attendus.items():
         verifier(exe, prenom, html)

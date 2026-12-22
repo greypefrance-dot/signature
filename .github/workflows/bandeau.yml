@@ -1,6 +1,6 @@
 # Interrupteur du bandeau, cote GitHub (rien a installer, aucun poste a toucher).
 #  - tous les matins : eteint le bandeau si sa date d'extinction est atteinte
-#    (date ecrite dans bandeau/extinction.txt, voir README §4ter)
+#    (date ecrite dans bandeau/extinction.txt, voir README, "Piloter le bandeau")
 #  - a la main : onglet Actions > Bandeau > Run workflow
 name: Bandeau
 

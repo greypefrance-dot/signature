@@ -153,10 +153,15 @@ mails de la personne.
 prénom apparaît dans l'outil. Si GitHub ne répond pas, l'outil utilise la liste intégrée à sa
 compilation. Un dossier `gabarits_30` placé à côté de l'exe remplace ces deux listes.
 
-**Obtenir l'exe :** ouvrir
-[*Actions* → *Outil signatures*](https://github.com/greypefrance-dot/signature/actions/workflows/outil.yml),
-puis *Run workflow*. Après la coche verte, ouvrir l'exécution et télécharger `signatures_greype`
-en bas de la page. Ce n'est utile que si le code de l'outil a changé.
+**Obtenir l'exe :** le télécharger dans la
+[dernière version publiée](https://github.com/greypefrance-dot/signature/releases/latest) et le
+placer où l'on veut, par exemple sur une clé USB. Ensuite, il se met à jour tout seul : à
+l'ouverture de la fenêtre, il télécharge la version publiée si elle a changé, la vérifie et s'en
+sert au lancement suivant. Sans internet ou sur une clé protégée en écriture, il garde sa version.
+
+**Modifier l'outil :** dès que son code change sur `main`, GitHub le compile, le teste sous
+Windows et le publie. Pour annuler une version ratée, supprimer la dernière *release* : les
+outils reviennent à la précédente.
 
 ## En cas de problème
 
@@ -201,7 +206,7 @@ tools/
   LISEZMOI.txt                     mode d'emploi fourni avec l'exe
 worker/worker.js                   code du relais Cloudflare
 .github/workflows/bandeau.yml      extinction automatique et bouton Actions
-.github/workflows/outil.yml        compilation et essais de signatures_greype.exe
+.github/workflows/outil.yml        compilation, essais et publication de signatures_greype.exe
 ```
 
 ### Outils nécessaires

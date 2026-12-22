@@ -13,6 +13,11 @@ D'ou viennent les signatures, dans l'ordre :
      par generer_gabarits.py. Ajouter ou retirer une image suffit, sans recompiler ;
   3. si GitHub ne repond pas : les gabarits EMBARQUES a la compilation.
 
+Le programme aussi se met a jour : a l'ouverture de la fenetre, il compare son
+empreinte a celle de l'exe publie (Releases du depot), telecharge le nouveau si
+besoin, le verifie et prend sa place. La nouvelle version sert au lancement
+suivant. Sans internet ou sur une cle protegee, il garde la version presente.
+
 Compilation : faite par GitHub (Actions > Outil signatures). A la main, sous
 Windows, depuis la racine du depot :
     python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits_30
@@ -21,6 +26,7 @@ Windows, depuis la racine du depot :
 """
 
 import ctypes
+import hashlib
 import json
 import os
 import re
@@ -33,6 +39,7 @@ from generer_gabarits import EXT_OK, gabarit_html
 
 RELAIS = "https://greype-sig.greype.workers.dev"
 LISTE_GITHUB = "https://api.github.com/repos/greypefrance-dot/signature/contents/nominatives?ref=main"
+EXE_PUBLIE = "https://github.com/greypefrance-dot/signature/releases/latest/download/signatures_greype.exe"
 DELAI_GITHUB = 5                                 # secondes avant de passer aux gabarits embarques
 
 CF_UNICODETEXT = 13
@@ -82,6 +89,51 @@ def charger_gabarits():
     except Exception:                                # noqa: BLE001 — toute panne reseau ou GitHub
         embarques = lire_dossier(os.path.join(getattr(sys, "_MEIPASS", dossier_exe()), "gabarits_30"))
         return embarques, "GitHub injoignable, liste intégrée à l'outil"
+
+
+def telecharger(url):
+    with urllib.request.urlopen(url, timeout=DELAI_GITHUB) as r:
+        return r.read()
+
+
+def installer(exe, contenu):
+    """Remplace exe, meme en cours d'execution : Windows interdit de l'ecraser, pas de le renommer."""
+    nouveau, ancien = exe + ".new", exe + ".old"
+    with open(nouveau, "wb") as fh:
+        fh.write(contenu)
+        fh.flush()
+        os.fsync(fh.fileno())                    # cle USB : tout est ecrit avant l'echange
+    if os.path.exists(ancien):
+        os.remove(ancien)
+    os.rename(exe, ancien)
+    try:
+        os.rename(nouveau, exe)
+    except OSError:
+        os.rename(ancien, exe)
+        raise
+
+
+def mettre_a_jour(exe, url=EXE_PUBLIE):
+    """Installe la version publiee si elle differe. Renvoie un message a afficher, ou ''."""
+    try:
+        os.remove(exe + ".old")                  # reste de la mise a jour precedente
+    except OSError:
+        pass
+    try:
+        attendue = telecharger(url + ".sha256").decode("ascii").split()[0].lower()
+        with open(exe, "rb") as fh:
+            if hashlib.sha256(fh.read()).hexdigest() == attendue:
+                return ""
+        contenu = telecharger(url)
+    except Exception:                                # noqa: BLE001 — pas d'internet : on garde la version presente
+        return ""
+    if hashlib.sha256(contenu).hexdigest() != attendue:
+        return ""                                # fichier incomplet ou altere : jamais installe
+    try:
+        installer(exe, contenu)
+    except OSError as e:
+        return f"Nouvelle version disponible, mais impossible de l'enregistrer ici ({e.strerror})."
+    return "Nouvelle version installée : elle servira au prochain lancement."
 
 
 def fragment_html(html):
@@ -166,6 +218,8 @@ def fenetre():
 
     statut = tk.StringVar(value="Chargement de la liste…")
     ttk.Label(root, textvariable=statut, padding=(10, 0, 10, 6), wraplength=330).pack(anchor="w")
+    version = tk.StringVar()
+    ttk.Label(root, textvariable=version, padding=(10, 0, 10, 6), wraplength=330).pack(anchor="w")
 
     visibles = []
 
@@ -213,8 +267,14 @@ def fenetre():
     entree.focus_set()
 
     # chargement en arriere-plan : la fenetre s'affiche tout de suite
-    resultat = []
-    threading.Thread(target=lambda: resultat.append(charger_gabarits()), daemon=True).start()
+    resultat, maj = [], []
+
+    def travailler():
+        resultat.append(charger_gabarits())
+        if getattr(sys, "frozen", False):
+            maj.append(mettre_a_jour(sys.executable))
+
+    threading.Thread(target=travailler, daemon=True).start()
 
     def attendre():
         if not resultat:
@@ -224,6 +284,13 @@ def fenetre():
         gabarits.update(recus)
         statut.set(f"Prêt ({origine})." if recus else "✘ Aucune signature trouvée. Vérifie la connexion internet.")
         remplir()
+        attendre_maj()
+
+    def attendre_maj():
+        if maj:
+            version.set(maj[0])
+        else:
+            root.after(500, attendre_maj)
 
     attendre()
     root.mainloop()

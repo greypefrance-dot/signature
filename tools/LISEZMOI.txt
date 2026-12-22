@@ -9,6 +9,9 @@ Ligne de commande : signatures_greype.exe alex   (copie directement, sans fenetr
 La liste des prenoms vient de GitHub (greypefrance-dot/signature, dossier nominatives) :
 une personne ajoutee la-bas apparait ici toute seule, sans nouvel exe.
 Sans acces a GitHub, l'outil utilise la liste integree a sa compilation.
+L'outil se met aussi a jour tout seul depuis GitHub quand on ouvre la fenetre (pas en ligne de
+commande) ; la nouvelle version sert au lancement suivant. Laisser la cle USB branchee et non
+protegee en ecriture. Sans internet, il continue avec la version presente.
 Un dossier "gabarits_30" pose a cote de l'exe remplace ces deux listes.
 
 Les images sont chargees depuis https://greype-sig.greype.workers.dev (internet requis a l'affichage du mail).

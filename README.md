@@ -15,13 +15,14 @@ changer le contenu d'**un seul fichier** sur GitHub, `banniere_evenement_1108x27
 signatures d'un coup. Délai : jusqu'à ~10 min (2 caches de 5 min), plus long
 dans les mails déjà ouverts (proxy Gmail).
 
-**État actuel : ÉTEINT** (le fichier servi est un GIF transparent 1108×1 px).
+**État actuel :** `python tools/bandeau.py status`, ou ouvrir
+<https://greype-sig.greype.workers.dev/bandeau> (image vide = éteint).
 
 | Je veux… | Avec le script (clone + Python) | Directement sur github.com (sans rien installer) |
 |---|---|---|
 | **Éteindre** | `python tools/bandeau.py off --push` | *Add file → Upload files* : déposer `bandeau/veille_1108x1.gif` **renommé** `banniere_evenement_1108x277.gif` |
 | **Rallumer** le bandeau en cours | `python tools/bandeau.py on --push` | idem avec `bandeau/evenement_courant.gif` renommé `banniere_evenement_1108x277.gif` |
-| **Nouveau** bandeau (autre événement) | `python tools/bandeau.py nouveau visuel.gif --push` | déposer le nouveau GIF (1108 px de large, < 2 Mo) sous le nom exact `banniere_evenement_1108x277.gif` |
+| **Nouveau** bandeau (autre événement) | `python tools/bandeau.py nouveau visuel.png --push` (tout format, voir §4) | déposer le nouveau GIF (1108 px de large, < 2 Mo) sous le nom exact `banniere_evenement_1108x277.gif` |
 | Voir l'état | `python tools/bandeau.py status` | — |
 
 Le nom `banniere_evenement_1108x277.gif` ne change **jamais**, même si l'image
@@ -55,9 +56,9 @@ Deux familles d'images, deux régimes différents :
 | | Bandeau événement | Signatures nominatives |
 |---|---|---|
 | Fichier | 1 seul, partagé par tout le monde | 1 par personne |
-| Format | largeur 1108, GIF (animé) | largeur 1108, hauteur selon le visuel (277 ou 462) |
+| Format | largeur 1108, hauteur selon le visuel, GIF (fixe ou animé) | largeur 1108, hauteur selon le visuel (277 ou 462) |
 | Change quand ? | À chaque campagne (salon, Noël…) | Rarement (nom, poste, tél.) |
-| Qui le fournit | Toi / normalise_banniere.py | Marketing, export Canva |
+| Qui le fournit | Toi, avec `tools/bandeau.py nouveau` | Marketing, export Canva |
 | Nommage | `banniere_evenement_1108x277.gif` (fixe) | `prenom.jpg` (visuel fixe) ou `prenom.gif` (animé) |
 
 **Le principe qui rend tout ça indolore : l'URL ne change jamais.**
@@ -88,7 +89,7 @@ signature/
 │   ├── generer_gabarits.py           ← régénère les gabarits HTML (voir §9)
 │   ├── copier_gabarits_gui.py        ← exe « presse-papiers » pour coller dans Outlook (voir §0)
 │   ├── bandeau.py                    ← interrupteur du bandeau (on / off / nouveau)
-│   ├── normalise_banniere.py         ← pour le bandeau événement
+│   ├── normalise_banniere.py         ← mise au format du visuel (appelé par bandeau.py)
 │   └── normaliser_nominatives.py     ← pour le lot de signatures perso
 └── input/                             ← boîte aux lettres du workflow (voir §5)
 ```
@@ -119,24 +120,30 @@ gabarit de signature, pas dans chaque boîte.
 
 ## 4. Publier un nouveau bandeau événement (Noël, prochain salon…)
 
-```bash
-python tools/normalise_banniere.py visuel_noel.mp4
-```
-
-Accepte GIF, PNG, JPG, WEBP, MP4 — n'importe quelle dimension en entrée.
-Sort toujours en 1108 × 277, poste-image en tête pour Outlook classique,
-et compresse jusqu'à tenir sous ~2,5 Mo.
-
-Puis le publier (et l'allumer) avec l'interrupteur, qui le met **sous le nom
-déjà utilisé** (`banniere_evenement_1108x277.gif`) :
+Une seule commande, depuis la branche `main` à jour (`git pull`) :
 
 ```bash
-python tools/bandeau.py nouveau banniere_signature.gif --push
+python tools/bandeau.py nouveau visuel_noel.png --push
 ```
 
-Ne jamais renommer le fichier servi — ça casserait l'URL dans les 30
-signatures. Attendre 5 minutes (cache raw), vérifier en navigation privée,
-c'est fait.
+Elle accepte GIF, PNG, JPG, WEBP ou MP4 de n'importe quelle taille, met le visuel
+à 1108 px de large **sans rien rogner** (la hauteur suit le visuel), le compresse
+sous ~2,5 Mo, le publie sous le nom attendu et allume le bandeau. Pour une
+animation, la dernière image est placée en tête, car Outlook classique n'affiche
+que la première. Il faut `ffmpeg` et `gifsicle`, sauf si le fichier est déjà un GIF
+de 1108 px de large (il est alors publié tel quel).
+
+- **Quelle hauteur ?** 277 px (format 4:1) reste le plus discret. Un visuel 2:1 comme
+  celui de fin d'année 2026 donne 554 px, soit un bandeau deux fois plus haut.
+  `--hauteur 277` impose l'ancien format, avec des bandes blanches si le visuel
+  n'est pas en 4:1.
+- **Voir avant de publier** : lancer la même commande sans `--push`, ouvrir
+  `banniere_evenement_1108x277.gif`, puis `python tools/bandeau.py on --push`.
+
+Ne jamais renommer le fichier servi : ça casserait l'URL dans les
+signatures. Attendre ~10 minutes (caches), vérifier
+<https://greype-sig.greype.workers.dev/bandeau> en navigation privée, c'est fait.
+Après l'événement, éteindre : `python tools/bandeau.py off --push`.
 
 **L'attribut `alt`** dans le HTML de la signature n'est pas mis à jour
 automatiquement par ce process — il reste écrit en dur au moment du collage
@@ -160,8 +167,8 @@ signature Outlook n'est à modifier : c'est la même URL.
 **Condition pour que ça ne laisse pas de trou : le `<img>` du bandeau dans le
 gabarit HTML n'a PAS d'attribut `height`** (seulement `width="1108"` et
 `style="…height:auto"`). L'image prend alors la hauteur de ce qu'on sert :
-277 px allumé, 1 px éteint. Si on remet un `height="277"`, le bandeau éteint
-laissera un vide blanc de 277 px.
+celle du visuel allumé, 1 px éteint. Si on remet un `height="277"`, le bandeau éteint
+laissera un vide blanc de 277 px, et un bandeau plus haut sera écrasé.
 
 Délai : ~5 min (cache raw), plus long dans les mails déjà ouverts (proxy Gmail).
 Sans `--push`, le fichier est modifié en local et il reste à faire `git push`.
@@ -267,14 +274,11 @@ l'étape 5.
 ## 8. Ce qu'il ne faut jamais faire
 
 - Renommer `banniere_evenement_1108x277.gif`.
-- Changer le gabarit (1108×277, désormais identique pour le bandeau et les
-  nominatives) sans modifier `TARGET_W` / `TARGET_H` en tête des deux
-  scripts ET sans savoir que ça implique de rouvrir les 30 signatures
-  Outlook.
-- Pousser un fichier hors gabarit "parce que ça ira plus vite" — les
-  scripts existent justement pour éviter d'avoir à rouvrir Outlook plus
-  tard. Un fichier hors gabarit dans une signature déjà collée s'affichera
-  déformé ou tronqué selon le client mail.
+- Changer la **largeur** (1108 px) sans savoir que ça implique de rouvrir toutes
+  les signatures Outlook. La hauteur, elle, est libre.
+- Remettre un attribut `height` sur les images des gabarits (voir §4bis).
+- Déposer à la main un visuel brut (non redimensionné, trop lourd) : passer par
+  `tools/bandeau.py nouveau`.
 
 ---
 

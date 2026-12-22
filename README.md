@@ -361,7 +361,7 @@ Nominative :  https://<worker>.workers.dev/n/PRENOM
 ```
 
 **État : déployé** sur `https://greype-sig.greype.workers.dev` (compte Cloudflare
-gratuit, sous-domaine `greype`). Testé : `/bandeau`, `/n/adrien` (jpg),
+gratuit de GREYPE, compte pro depuis le 22/12/2026, sous-domaine `greype`). Testé : `/bandeau`, `/n/adrien` (jpg),
 `/n/kinjodemol` (gif). Les gabarits des 18 signatures pointent dessus.
 Le code déployé est celui de `worker/worker.js` (à recoller dans l'éditeur
 Cloudflare si on le modifie).
@@ -396,6 +396,11 @@ Les gabarits générés n'ont **aucun attribut `height`** (largeur seule +
 demande pas non plus de modifier le gabarit.
 
 **Points de vigilance**
+- **Ne jamais changer le sous-domaine `greype`** (*Workers & Pages* → *Subdomain*) :
+  toutes les images des signatures seraient coupées aussitôt. S'il faut un jour changer
+  de compte : installer d'abord une copie du Worker sur le nouveau compte, renommer le
+  sous-domaine de l'ancien, puis reprendre `greype` aussitôt sur le nouveau (environ
+  4 min de coupure lors du transfert du 22/12/2026).
 - L'adresse `workers.dev` est liée au compte Cloudflare : si le compte est
   supprimé ou suspendu, toutes les signatures cassent. Garder l'accès (mot de
   passe dans le gestionnaire de mots de passe, au moins 2 personnes informées).

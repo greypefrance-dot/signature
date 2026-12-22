@@ -1,0 +1,86 @@
+# Compile et teste signatures_greype.exe sous Windows.
+#  - sur une PR qui modifie l'outil : compile et teste seulement
+#  - sur main : si les essais passent, publie l'exe dans les Releases. Les outils
+#    deja en service (cles USB) prennent cette version a leur prochaine ouverture.
+#    Pour revenir en arriere : supprimer la derniere release.
+name: Outil signatures
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &outil
+      - tools/copier_gabarits_gui.py
+      - tools/generer_gabarits.py
+      - tools/tester_exe.py
+      - tools/LISEZMOI.txt
+      - .github/workflows/outil.yml
+  pull_request:
+    paths: *outil
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Compiler
+        run: |
+          pip install pyinstaller
+          python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits_30
+          python -m PyInstaller --onefile --noconsole --name signatures_greype --add-data "$PWD\gabarits_30;gabarits_30" tools/copier_gabarits_gui.py
+          # meme outil sans liste de secours, pour prouver que la liste vient de GitHub
+          python -m PyInstaller --onefile --noconsole --name sans_secours --distpath build tools/copier_gabarits_gui.py
+      - name: Creer deux disques au format des cles USB (FAT32 et exFAT)
+        run: |
+          foreach ($d in @(@("U", "fat32"), @("V", "exfat"))) {
+            @"
+          create vdisk file="$env:RUNNER_TEMP\$($d[1]).vhd" maximum=200 type=expandable
+          attach vdisk
+          create partition primary
+          format fs=$($d[1]) quick
+          assign letter=$($d[0])
+          "@ | diskpart
+          }
+          Get-Volume U, V | Format-Table DriveLetter, FileSystem, Size
+      - name: Tester
+        run: python tools/tester_exe.py dist/signatures_greype.exe gabarits_30 build/sans_secours.exe U:\ V:\
+      - name: Preparer le dossier a telecharger
+        run: Copy-Item tools/LISEZMOI.txt dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signatures_greype
+          path: dist/
+
+  publier:
+    needs: exe
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: signatures_greype
+          path: dist
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum signatures_greype.exe > signatures_greype.exe.sha256
+          # contenu complet de la cle USB, a decompresser tel quel
+          mkdir "Signatures GREYPE"
+          cp signatures_greype.exe LISEZMOI.txt "Signatures GREYPE/"
+          zip -r cle_usb_signatures.zip "Signatures GREYPE"
+          gh release create "outil-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Outil signatures ${{ github.run_number }}" --latest \
+            --notes "Les outils en service prennent cette version a leur prochaine ouverture." \
+            signatures_greype.exe signatures_greype.exe.sha256 cle_usb_signatures.zip

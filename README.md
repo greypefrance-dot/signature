@@ -13,6 +13,7 @@ jamais. Pour changer ce qui s'affiche, on remplace l'image ici, sur GitHub.
 | Éteindre, rallumer, changer la date | [Piloter le bandeau](#piloter-le-bandeau) |
 | Modifier la signature de quelqu'un, ou en ajouter une | [Signatures nominatives](#signatures-nominatives) |
 | Installer une signature dans Outlook | [Installer une signature](#installer-une-signature-dans-outlook) |
+| Dupliquer la clé USB de l'outil | [Dupliquer la clé USB](#dupliquer-la-clé-usb) |
 | Comprendre une panne | [En cas de problème](#en-cas-de-problème) |
 
 ## À ne jamais faire
@@ -134,25 +135,44 @@ mails de la personne.
 
 À faire **une seule fois par personne**.
 
-1. Générer les gabarits HTML, un par image de `nominatives/` :
+1. Sous Windows, ouvrir `signatures_greype.exe`, choisir le prénom, puis *Copier dans le
+   presse-papiers*. La liste des prénoms vient directement de `nominatives/`.
+2. Sans l'outil (Mac, par exemple) : générer les gabarits, ouvrir `gabarits/signature_PRENOM.html`
+   dans Chrome ou Edge, puis Ctrl+A et Ctrl+C.
 
    ```bash
    python tools/generer_gabarits.py --worker https://greype-sig.greype.workers.dev -o gabarits/
    ```
 
-2. Copier le gabarit de la personne, de l'une de ces façons :
-   - avec `signatures_greype.exe` (Windows) : choisir le prénom, puis *Copier dans le presse-papiers* ;
-   - sans l'outil : ouvrir `gabarits/signature_PRENOM.html` dans Chrome ou Edge, puis Ctrl+A et Ctrl+C.
 3. Coller avec Ctrl+V dans l'éditeur de signature d'Outlook et enregistrer.
 4. **Tester :** envoyer un mail vers une adresse Gmail, puis *Afficher l'original*. Le texte
    doit contenir `greype-sig.greype.workers.dev`. S'il contient `cid:` à la place, Outlook a
    copié les images dans le mail, et cette signature ne suivra pas les changements. Ce point
    n'a pas encore été vérifié avec Outlook classique.
 
-`signatures_greype.exe` contient les gabarits présents lors de sa compilation. Pour ajouter une
-personne sans le recompiler, placer à côté de lui un dossier `gabarits_30` contenant **tous**
-les gabarits : il remplace alors la liste intégrée. La compilation est décrite en tête de
-[`tools/copier_gabarits_gui.py`](tools/copier_gabarits_gui.py).
+**Ajouter une personne ne demande pas de nouvel exe :** dès que son image est sur `main`, son
+prénom apparaît dans l'outil. Si GitHub ne répond pas, l'outil utilise la liste intégrée à sa
+compilation. Un dossier `gabarits_30` placé à côté de l'exe remplace ces deux listes.
+
+### Dupliquer la clé USB
+
+1. Télécharger [`cle_usb_signatures.zip`](https://github.com/greypefrance-dot/signature/releases/latest/download/cle_usb_signatures.zip) :
+   il contient toujours la dernière version.
+2. Clic droit sur le fichier → *Extraire tout*, puis choisir la clé USB. On obtient un dossier
+   `Signatures GREYPE` avec `signatures_greype.exe` et `LISEZMOI.txt`.
+3. Ouvrir `signatures_greype.exe` depuis la clé pour vérifier que la liste des prénoms s'affiche.
+
+Si Windows ou l'antivirus bloque l'exe (il n'est pas signé) : clic droit → *Propriétés* →
+*Débloquer*, ou ajouter une exception.
+
+**Mise à jour automatique :** une fois sur la clé, l'outil se met à jour tout seul. À l'ouverture
+de la fenêtre, il télécharge la version publiée si elle a changé, la vérifie et s'en sert au
+lancement suivant. Sans internet ou sur une clé protégée en écriture, il garde sa version. Les
+clés préparées avant le 22/12/2026 n'ont pas cette fonction : y recopier l'outil une fois.
+
+**Modifier l'outil :** dès que son code change sur `main`, GitHub le compile, le teste sous
+Windows et le publie. Pour annuler une version ratée, supprimer la dernière *release* : les
+outils reviennent à la précédente.
 
 ## En cas de problème
 
@@ -192,9 +212,12 @@ tools/
   normalise_banniere.py            mise au format du bandeau, appelée par bandeau.py
   normaliser_nominatives.py        mise au format des signatures nominatives
   generer_gabarits.py              gabarits HTML à coller dans Outlook
-  copier_gabarits_gui.py           code source de signatures_greype.exe
+  copier_gabarits_gui.py           code source de signatures_greype.exe (utilise generer_gabarits.py)
+  tester_exe.py                    essais de l'exe sous Windows
+  LISEZMOI.txt                     mode d'emploi fourni avec l'exe
 worker/worker.js                   code du relais Cloudflare
 .github/workflows/bandeau.yml      extinction automatique et bouton Actions
+.github/workflows/outil.yml        compilation, essais et publication de signatures_greype.exe
 ```
 
 ### Outils nécessaires

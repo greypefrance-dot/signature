@@ -16,9 +16,14 @@ Usage (depuis la racine du depot) :
     python tools/bandeau.py status
     python tools/bandeau.py off   [--push]
     python tools/bandeau.py on    [--push]
-    python tools/bandeau.py nouveau visuel.gif [--push]   # remplace le bandeau
+    python tools/bandeau.py nouveau visuel.png [--push]   # remplace le bandeau
                                                            # courant ET l'allume
---push : git add + commit + push sur la branche courante.
+"nouveau" accepte GIF, PNG, JPG, WEBP ou MP4 de n'importe quelle taille : le
+visuel est mis a 1108 px de large (tools/normalise_banniere.py), sans rognage.
+--hauteur 277 impose l'ancien format plat.
+
+--push : git add + commit + push. Uniquement depuis la branche main, la seule
+que lisent les signatures.
 Sans --push : le fichier est mis a jour en local, a toi de pousser.
 
 Delai de prise en compte : ~5 min (cache raw.githubusercontent.com), plus
@@ -31,6 +36,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 LARGEUR = 1108
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +65,18 @@ def etat():
 
 def dimensions(chemin):
     from PIL import Image
-    return Image.open(chemin).size
+    with Image.open(chemin) as im:
+        return im.size
+
+
+def est_pret(chemin):
+    """True si le fichier est deja un GIF a la bonne largeur : publie tel quel."""
+    from PIL import Image
+    try:
+        with Image.open(chemin) as im:
+            return im.format == "GIF" and im.size[0] == LARGEUR
+    except OSError:          # video
+        return False
 
 
 def git(*args):
@@ -82,9 +99,15 @@ def publier(message):
 def main():
     p = argparse.ArgumentParser(description="Interrupteur du bandeau evenement")
     p.add_argument("action", choices=["status", "on", "off", "nouveau"])
-    p.add_argument("fichier", nargs="?", help="pour 'nouveau' : le GIF du nouveau bandeau")
+    p.add_argument("fichier", nargs="?", help="pour 'nouveau' : le visuel (gif, png, jpg, webp, mp4)")
+    p.add_argument("--hauteur", type=int,
+                   help="pour 'nouveau' : hauteur imposee (defaut : celle du visuel)")
     p.add_argument("--push", action="store_true", help="commit + push apres modification")
     a = p.parse_args()
+
+    if a.push and git("branch", "--show-current") != "main":
+        sys.exit("--push : passer d'abord sur main (git switch main). Les signatures "
+                 "ne lisent que cette branche.")
 
     if a.action == "status":
         e = etat()
@@ -97,12 +120,16 @@ def main():
 
     if a.action == "nouveau":
         if not a.fichier or not os.path.isfile(a.fichier):
-            sys.exit("Indique le GIF du nouveau bandeau : bandeau.py nouveau visuel.gif")
-        w, h = dimensions(a.fichier)
-        if w != LARGEUR:
-            sys.exit(f"{a.fichier} fait {w}x{h} : la largeur doit etre {LARGEUR}. "
-                     f"Passer d'abord par tools/normalise_banniere.py")
-        shutil.copyfile(a.fichier, ACTIF)
+            sys.exit("Indique le visuel du nouveau bandeau : bandeau.py nouveau visuel.png")
+        if est_pret(a.fichier) and a.hauteur is None:
+            shutil.copyfile(a.fichier, ACTIF)
+        else:
+            from normalise_banniere import normaliser
+            with tempfile.TemporaryDirectory() as tmp:
+                sortie = os.path.join(tmp, "bandeau.gif")
+                normaliser(a.fichier, sortie, hauteur=a.hauteur)
+                shutil.copyfile(sortie, ACTIF)
+        w, h = dimensions(ACTIF)
         shutil.copyfile(ACTIF, SERVI)
         print(f"Nouveau bandeau {w}x{h} ({os.path.getsize(ACTIF)/1024/1024:.2f} Mo) : ALLUME")
         if a.push:

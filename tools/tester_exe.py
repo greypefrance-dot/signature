@@ -101,6 +101,8 @@ def tester_maj(exe, dossier, url, publie, prenom, html):
 def main():
     exe, attendus = os.path.abspath(sys.argv[1]), lire_dossier(sys.argv[2])
     assert attendus, "aucun gabarit attendu"
+    with open(exe, "rb") as fh:
+        compile_ici = fh.read()
 
     try:
         en_ligne = lire_github()
@@ -136,7 +138,8 @@ def main():
     assert not ctypes.windll.user32.CountClipboardFormats(), "un prenom inconnu a ete copie"
     print("OK : prenom inconnu refuse")
 
-    p = subprocess.Popen([exe])
+    # sans GitHub : sinon l'exe a tester se remplace lui-meme par la version deja publiee
+    p = subprocess.Popen([exe], env=SANS_GITHUB)
     time.sleep(10)
     ouverte = ctypes.windll.user32.FindWindowW(None, "Signatures GREYPE")
     fermer(p)
@@ -156,6 +159,10 @@ def main():
             tester_maj(exe, dossier, url, publie, *next(iter(attendus.items())))
             print(f"OK : mise a jour pendant l'execution dans {dossier}")
         serveur.shutdown()
+
+    with open(exe, "rb") as fh:
+        assert fh.read() == compile_ici, "l'exe a publier a ete remplace pendant les essais"
+    print("OK : l'exe a publier est bien celui qui vient d'etre compile")
 
 
 if __name__ == "__main__":

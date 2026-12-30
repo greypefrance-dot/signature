@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import sys
 import threading
 import time
@@ -64,9 +65,36 @@ def lire_dossier(dossier):
     return gabarits
 
 
+def contexte_https():
+    """Contexte HTTPS verifie, sans les certificats perimes restes dans Windows.
+
+    Python charge aussi les perimes : un vieil "ISRG Root X2" (fin le 15/09/2025) suffit
+    a faire refuser GitHub ("certificate has expired"), alors que les navigateurs l'ignorent.
+    Le certificat du site et son nom restent controles.
+    """
+    valides = []
+    for magasin in ("CA", "ROOT"):
+        for der, codage, usages in ssl.enum_certificates(magasin):
+            if codage != "x509_asn" or not (usages is True or ssl.Purpose.SERVER_AUTH.oid in usages):
+                continue
+            lecteur = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            try:
+                lecteur.load_verify_locations(cadata=der)
+            except ssl.SSLError:                 # certificat illisible
+                continue
+            infos = lecteur.get_ca_certs()
+            if infos and ssl.cert_time_to_seconds(infos[0]["notAfter"]) > time.time():
+                valides.append(der)
+    return ssl.create_default_context(cadata=b"".join(valides) or None)
+
+
+def ouvrir(url):
+    return urllib.request.urlopen(url, timeout=DELAI_GITHUB, context=contexte_https())
+
+
 def lire_github():
     """{prenom: html} d'apres les images de nominatives/ sur GitHub. Leve une exception si echec."""
-    with urllib.request.urlopen(LISTE_GITHUB, timeout=DELAI_GITHUB) as r:
+    with ouvrir(LISTE_GITHUB) as r:
         fichiers = json.load(r)
     gabarits = {}
     for f in fichiers:
@@ -92,7 +120,7 @@ def charger_gabarits():
 
 
 def telecharger(url):
-    with urllib.request.urlopen(url, timeout=DELAI_GITHUB) as r:
+    with ouvrir(url) as r:
         return r.read()
 
 
